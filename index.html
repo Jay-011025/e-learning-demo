@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Culturally Responsive Patient &amp; Team Communication | Interactive eLearning Prototype</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --teal: #007A87;
+    --teal-light: #E6F4F5;
+    --accent: #D97706;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --success: #15803D;
+    --success-bg: #DCFCE7;
+    --error: #B91C1C;
+    --error-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar (Rise 360 style) */
+  .sidebar {
+    width: 280px;
+    background: var(--navy);
+    color: #fff;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  .brand-badge {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #93C5FD;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .course-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 16px;
+  }
+  .progress-wrap {
+    margin-bottom: 24px;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: #CBD5E1;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #38BDF8;
+    transition: width 0.4s ease;
+  }
+  .nav-list { list-style: none; flex: 1; }
+  .nav-item {
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #E2E8F0;
+    transition: background 0.2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.1); }
+  .nav-item.active { background: var(--teal); color: #fff; font-weight: 600; }
+  .nav-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid #94A3B8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .nav-item.completed .nav-dot {
+    background: #22C55E;
+    border-color: #22C55E;
+    color: #fff;
+  }
+  .sidebar-footer {
+    font-size: 11px;
+    color: #94A3B8;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 14px;
+    margin-top: 16px;
+  }
+  /* Main Content */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 40px 48px 80px;
+    max-width: 960px;
+  }
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 28px; color: var(--navy); margin-bottom: 14px; line-height: 1.25; }
+  h2 { font-size: 20px; color: var(--navy); margin: 24px 0 10px; }
+  p { margin-bottom: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .callout {
+    background: var(--teal-light);
+    border-left: 4px solid var(--teal);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 18px 0;
+  }
+  .objectives-list { margin-left: 20px; margin-bottom: 12px; }
+  .objectives-list li { margin-bottom: 8px; }
+  /* Flip / Reveal Cards */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .reveal-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+  .reveal-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .reveal-card.opened { border-color: var(--teal); background: #F0FDFA; }
+  .step-num {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+  .reveal-body {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .reveal-card.opened .reveal-body { display: block; }
+  .tap-hint { font-size: 12px; color: var(--teal); font-weight: 600; margin-top: 8px; }
+  .reveal-card.opened .tap-hint { display: none; }
+  /* Scenario Choices */
+  .scenario-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .choice-btn:hover { border-color: var(--teal); background: #F8FAFC; }
+  .choice-btn.selected-correct { border-color: var(--success); background: var(--success-bg); }
+  .choice-btn.selected-wrong { border-color: var(--error); background: var(--error-bg); }
+  .feedback {
+    display: none;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-bg); color: #14532D; border: 1px solid #86EFAC; }
+  .feedback.wrong { background: var(--error-bg); color: #7F1D1D; border: 1px solid #FCA5A5; }
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #005F6B; }
+  .btn-secondary {
+    background: #E2E8F0;
+    color: var(--navy);
+  }
+  .btn-secondary:hover { background: #CBD5E1; }
+  textarea, input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .job-aid {
+    border: 2px dashed var(--navy);
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .score-pill {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .a11y-toggle {
+    font-size: 12px;
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .transcript {
+    display: none;
+    background: #F1F5F9;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .transcript.show { display: block; }
+  .rating-group { display: flex; gap: 10px; margin: 12px 0; }
+  .rating-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .rating-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  @media (max-width: 820px) {
+    body { flex-direction: column; }
+    .sidebar { position: relative; width: 100%; }
+    .main { margin-left: 0; padding: 24px 20px; }
+  }
+  @media print {
+    .sidebar, .btn-row, .no-print { display: none !important; }
+    .main { margin-left: 0; padding: 0; }
+    .screen { display: none !important; }
+    #screen-4 { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" aria-label="Course Navigation">
+  <div class="brand-badge">Portfolio eLearning Prototype</div>
+  <div class="course-title">Culturally Responsive Patient &amp; Team Communication</div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Module Progress</span><span id="progress-pct">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-item active" onclick="goTo(1)" id="nav-1"><span class="nav-dot">1</span> Welcome &amp; Real-World Hook</li>
+    <li class="nav-item" onclick="goTo(2)" id="nav-2"><span class="nav-dot">2</span> The 3-Step CLEAR Model</li>
+    <li class="nav-item" onclick="goTo(3)" id="nav-3"><span class="nav-dot">3</span> Branching Scenarios</li>
+    <li class="nav-item" onclick="goTo(4)" id="nav-4"><span class="nav-dot">4</span> Job Aid &amp; Action Plan</li>
+  </ul>
+  <div class="sidebar-footer">
+    Designed by Junior Pierre Eden FÉVRIER<br>
+    Conceptual Sample for Kaleida Health (Req #27403)<br>
+    SCORM 1.2 &amp; WCAG 2.1 AA Ready
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- SCREEN 1 -->
+  <section class="screen active" id="screen-1" aria-labelledby="h1-s1">
+    <div class="eyebrow">Module 1 of 4 &bull; ~2 Minutes &bull; Adult Learning Hook</div>
+    <h1 id="h1-s1">When One Miscommunication Changes a Patient's Care</h1>
+    <p>In high-acuity healthcare environments, clear, culturally responsive communication is not just a soft skill—it directly protects patient safety, reduces health inequities, and strengthens team trust.</p>
+
+    <div class="callout">
+      <strong>Learning Objectives</strong> — By the end of this 5-minute module, you will be able to:
+      <ul class="objectives-list">
+        <li>Identify common language and implicit-bias barriers that erode patient trust and team psychological safety.</li>
+        <li>Apply the <strong>3-Step C.L.E.A.R. Inclusive Communication Protocol</strong> during patient and peer interactions.</li>
+        <li>Select appropriate language-access and escalation resources using a 1-page performance-support job aid.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Real-World Vignette</div>
+      <p><em>It is 4:45 PM during a busy discharge window. A patient whose primary language is Haitian Creole nods politely when handed written English discharge instructions for a new blood thinner. A colleague whispers, "They nodded, so they understand—let's move on to the next room."</em></p>
+      <label for="reflection-input"><strong>Quick Reflection:</strong> What hidden risk could occur if the team relies on a polite nod here?</label>
+      <textarea id="reflection-input" rows="3" placeholder="Type a brief reflection (e.g., medication dosing error, readmission, loss of trust)..."></textarea>
+      <p style="font-size:13px; color:var(--muted); margin-top:8px;">In many cultures, nodding signals politeness and respect rather than comprehension of complex medical instructions.</p>
+    </div>
+
+    <div class="btn-row">
+      <span></span>
+      <button class="btn" onclick="completeAndNext(1, 2)">Continue to Core Framework &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2 -->
+  <section class="screen" id="screen-2" aria-labelledby="h1-s2">
+    <div class="eyebrow">Module 2 of 4 &bull; ~2 Minutes &bull; Interactive Framework</div>
+    <h1 id="h1-s2">The 3-Step Inclusive Communication Protocol</h1>
+    <p>Click each card below to reveal how to apply evidence-based, culturally responsive communication in under 60 seconds.</p>
+
+    <button class="a11y-toggle" onclick="toggleTranscript()">Toggle Accessibility Audio-Narration Transcript</button>
+    <div class="transcript" id="transcript-box">
+      <strong>Audio Narration Script (WCAG 2.1 AA):</strong> "Culturally responsive communication relies on three repeatable habits: Check assumptions and language preference early; Listen and use qualified medical interpreters rather than family members or ad-hoc translation; and Verify understanding using Teach-Back so every patient leaves confident and safe."
+    </div>
+
+    <div class="cards-grid">
+      <div class="reveal-card" onclick="openCard(this, 1)" tabindex="0" role="button" aria-expanded="false">
+        <span class="step-num">Step 1</span>
+        <h3>Pause &amp; Verify Language Preference</h3>
+        <div class="tap-hint">Click to reveal &rarr;</div>
+        <div class="reveal-body">
+          Never assume fluency from a greeting or nod. Ask early: <em>"In which language do you feel most comfortable discussing your health care?"</em> Document preference in the patient record and request qualified medical interpretation immediately.
+        </div>
+      </div>
+
+      <div class="reveal-card" onclick="openCard(this, 2)" tabindex="0" role="button" aria-expanded="false">
+        <span class="step-num">Step 2</span>
+        <h3>Use Qualified Resources &amp; Plain Language</h3>
+        <div class="tap-hint">Click to reveal &rarr;</div>
+        <div class="reveal-body">
+          Speak directly to the patient (not the interpreter), avoid medical jargon, and avoid relying on minor children or untrained bystanders for clinical discussions—protecting accuracy, privacy, and equity.
+        </div>
+      </div>
+
+      <div class="reveal-card" onclick="openCard(this, 3)" tabindex="0" role="button" aria-expanded="false">
+        <span class="step-num">Step 3</span>
+        <h3>Confirm with Teach-Back &amp; Allyship</h3>
+        <div class="tap-hint">Click to reveal &rarr;</div>
+        <div class="reveal-body">
+          Close the loop without putting the burden on the patient: <em>"I want to make sure I explained this clearly—could you walk me through how you'll take this medication at home?"</em> Support teammates constructively when bias or shortcuts appear.
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">&larr; Back</button>
+      <button class="btn" onclick="completeAndNext(2, 3)">Practice with Branching Scenarios &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3 -->
+  <section class="screen" id="screen-3" aria-labelledby="h1-s3">
+    <div class="eyebrow">Module 3 of 4 &bull; ~3 Minutes &bull; Graded Decision Practice</div>
+    <h1 id="h1-s3">Branching Decision Practice</h1>
+    <div class="score-pill" id="score-pill">Mastery Score: 0 / 2 (Target: 100% / 2 of 2)</div>
+    <p>Choose the most effective, equitable response in each realistic scenario below. Immediate coaching is provided so you can retry if needed.</p>
+
+    <!-- Scenario 1 -->
+    <div class="card">
+      <div class="eyebrow">Scenario A &bull; Patient Discharge</div>
+      <div class="scenario-box">
+        A French-speaking patient is being discharged with complex wound-care instructions. Their 15-year-old daughter offers to translate so they can leave faster. What is your best next step?
+      </div>
+      <button class="choice-btn" onclick="answer(1, false, this, 'Using a minor family member risks clinical inaccuracies, breaches emotional boundaries, and violates language-access best practices. Try again!')">
+        A. Accept the daughter's help to save time and reduce wait times on the unit.
+      </button>
+      <button class="choice-btn" onclick="answer(1, true, this, 'Correct! Thanking the daughter while engaging a qualified medical interpreter ensures clinical accuracy, protects patient dignity, and upholds health equity.')">
+        B. Thank the daughter warmly, explain that hospital policy provides a qualified medical interpreter for accuracy, connect the interpreter, and confirm understanding with Teach-Back.
+      </button>
+      <button class="choice-btn" onclick="answer(1, false, this, 'Machine translation apps often mistranslate clinical dosing and wound-care terminology. Always use qualified medical interpretation and approved translated handouts.')">
+        C. Paste the discharge summary into a free phone translation app and ask the patient to sign.
+      </button>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <!-- Scenario 2 -->
+    <div class="card">
+      <div class="eyebrow">Scenario B &bull; Team Psychological Safety</div>
+      <div class="scenario-box">
+        During a morning huddle, a teammate remarks that a patient who missed two appointments "just doesn't care about their health." You know transportation and shift-work barriers are common in this neighborhood. How do you respond?
+      </div>
+      <button class="choice-btn" onclick="answer(2, false, this, 'Staying silent allows an unexamined assumption to shape care decisions and reinforces inequities. A brief, non-defensive reframe builds psychological safety.')">
+        A. Say nothing to avoid slowing down the morning huddle.
+      </button>
+      <button class="choice-btn" onclick="answer(2, false, this, 'Publicly shaming a colleague can create defensiveness and shut down learning. Aim for constructive, solution-focused reframing.')">
+        B. Publicly reprimand your teammate for being biased in front of the entire unit.
+      </button>
+      <button class="choice-btn" onclick="answer(2, true, this, 'Spot on! Reframing around structural barriers keeps the team focused on problem-solving, models restorative accountability, and improves patient outcomes.')">
+        C. Constructively reframe: "Missed visits often come down to transit, childcare, or shift schedules—let's check in with the patient and connect them with social work or flexible scheduling."
+      </button>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">&larr; Back</button>
+      <button class="btn" onclick="completeAndNext(3, 4)">Finish &amp; Access Job Aid &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4 -->
+  <section class="screen" id="screen-4" aria-labelledby="h1-s4">
+    <div class="eyebrow">Module 4 of 4 &bull; Performance Support &amp; Evaluation</div>
+    <h1 id="h1-s4">On-the-Job Quick Reference &amp; Commitment</h1>
+    <p>Download or print this 1-page performance-support job aid for quick reference on your unit, then complete the 10-second pulse check to record completion.</p>
+
+    <div class="job-aid">
+      <h2 style="margin-top:0;">1-Page Job Aid: Culturally Responsive Communication</h2>
+      <p style="font-size:14px;"><strong>1. Identify Language Early:</strong> Ask preferred language at intake; never rely on nods or informal family translation for clinical care.</p>
+      <p style="font-size:14px;"><strong>2. Engage Qualified Interpretation:</strong> Use approved on-site, video, or phone medical interpreters; speak directly to the patient in plain language.</p>
+      <p style="font-size:14px;"><strong>3. Close with Teach-Back:</strong> <em>"To make sure I explained this clearly, could you tell me in your own words how you'll follow these steps at home?"</em></p>
+      <p style="font-size:14px; margin-bottom:0;"><strong>4. Practice Team Allyship:</strong> When assumptions arise in huddles, pivot to curiosity and structural barriers (transit, language, scheduling).</p>
+    </div>
+
+    <button class="btn btn-secondary no-print" onclick="window.print()" style="margin-bottom:20px;">Print / Save Job Aid as PDF</button>
+
+    <div class="card no-print">
+      <div class="eyebrow">Kirkpatrick Level 1 &amp; Level 3 Check-In</div>
+      <p><strong>1. How confident do you feel applying the 3-step protocol on your next shift?</strong></p>
+      <div class="rating-group" id="rating-group">
+        <button class="rating-btn" onclick="setRating(this, 1)">1 - Low</button>
+        <button class="rating-btn" onclick="setRating(this, 2)">2</button>
+        <button class="rating-btn" onclick="setRating(this, 3)">3 - Moderate</button>
+        <button class="rating-btn" onclick="setRating(this, 4)">4</button>
+        <button class="rating-btn" onclick="setRating(this, 5)">5 - Very Confident</button>
+      </div>
+      <label for="commit-input"><strong>2. One action I will take this week:</strong></label>
+      <input type="text" id="commit-input" placeholder="e.g., Use Teach-Back at every discharge with a qualified interpreter">
+      <div style="margin-top:16px;">
+        <button class="btn" onclick="finishCourse()">Submit &amp; Record Completion</button>
+      </div>
+      <div class="feedback" id="final-msg"></div>
+    </div>
+
+    <div class="btn-row no-print">
+      <button class="btn btn-secondary" onclick="goTo(3)">&larr; Back to Scenarios</button>
+      <span></span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const completed = new Set();
+  const scenarioCorrect = { 1: false, 2: false };
+  let selectedRating = null;
+
+  // Lightweight SCORM 1.2 API wrapper (gracefully no-ops outside an LMS)
+  function findSCORM(win) {
+    let attempts = 0;
+    while (!win.API && win.parent && win.parent !== win && attempts < 7) {
+      attempts++;
+      win = win.parent;
+    }
+    return win.API || null;
+  }
+  const scormAPI = findSCORM(window);
+  if (scormAPI) {
+    scormAPI.LMSInitialize("");
+    scormAPI.LMSSetValue("cmi.core.lesson_status", "incomplete");
+    scormAPI.LMSCommit("");
+  }
+
+  function goTo(num) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + num).classList.add('active');
+    document.getElementById('nav-' + num).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress() {
+    const pct = Math.round((completed.size / 4) * 100);
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+    completed.forEach(n => {
+      const el = document.getElementById('nav-' + n);
+      el.classList.add('completed');
+      el.querySelector('.nav-dot').textContent = '✓';
+    });
+  }
+
+  function completeAndNext(curr, next) {
+    completed.add(curr);
+    updateProgress();
+    goTo(next);
+  }
+
+  function openCard(el) {
+    el.classList.toggle('opened');
+    el.setAttribute('aria-expanded', el.classList.contains('opened'));
+  }
+
+  function toggleTranscript() {
+    document.getElementById('transcript-box').classList.toggle('show');
+  }
+
+  function answer(qNum, isCorrect, btn, msg) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+    btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+    const fb = document.getElementById('fb-' + qNum);
+    fb.textContent = msg;
+    fb.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) scenarioCorrect[qNum] = true;
+    const score = (scenarioCorrect[1] ? 1 : 0) + (scenarioCorrect[2] ? 1 : 0);
+    document.getElementById('score-pill').textContent = `Mastery Score: ${score} / 2 (${score * 50}%)`;
+    if (scormAPI) {
+      scormAPI.LMSSetValue("cmi.core.score.raw", String(score * 50));
+      scormAPI.LMSCommit("");
+    }
+  }
+
+  function setRating(btn, val) {
+    selectedRating = val;
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function finishCourse() {
+    completed.add(4);
+    updateProgress();
+    const score = ((scenarioCorrect[1] ? 1 : 0) + (scenarioCorrect[2] ? 1 : 0)) * 50;
+    const msg = document.getElementById('final-msg');
+    msg.className = 'feedback show correct';
+    msg.innerHTML = `<strong>Module Completed!</strong> Your progress is 100% and your scenario mastery score is ${score}%. ` +
+      (scormAPI ? "Completion has been reported to the LMS via SCORM 1.2." : "In an LMS (such as Cornerstone or Brightspace), this completion and score report automatically via SCORM 1.2.");
+    if (scormAPI) {
+      scormAPI.LMSSetValue("cmi.core.lesson_status", score >= 80 ? "passed" : "completed");
+      scormAPI.LMSSetValue("cmi.core.score.raw", String(score));
+      scormAPI.LMSCommit("");
+      scormAPI.LMSFinish("");
+    }
+  }
+</script>
+</body>
+</html>
